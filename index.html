@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="meta.title">Repair Cost Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-secondary: #14b8a6;
+      --success: #22c55e;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      height: 36px;
+      max-width: 180px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .brand-logo.is-visible {
+      display: block;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #062033;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.is-active {
+      background: var(--accent);
+      color: #062033;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .scope-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .scope-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .scope-btn.is-active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #062033;
+      border-color: transparent;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .options-box {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .summary {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid color-mix(in srgb, var(--accent-secondary) 45%, var(--border));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .summary-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-price {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .summary-meta {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 280px;
+      line-height: 1.35;
+    }
+
+    .lead-box {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lead-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .lead-sub {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #062033;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      min-height: 20px;
+    }
+
+    .status-msg.ok {
+      color: var(--success);
+    }
+
+    .status-msg.err {
+      color: var(--danger);
+    }
+
+    .brand-helper {
+      margin-top: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: rgba(11, 18, 32, 0.55);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .brand-helper summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .brand-helper code {
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    @media (max-width: 640px) {
+      .scope-tabs,
+      .grid,
+      .options-box {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <img id="brand-logo" class="brand-logo" alt="Company Logo" />
+        <span id="brand-mark" class="brand-mark">RC</span>
+        <span id="brand-name" data-i18n="brand.name">Repair Cost Calculator</span>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-pill" id="scope-badge">Kitchen &amp; Bath</span>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="uk">UA</button>
+          <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 data-i18n="hero.title">Repair Cost Estimate</h1>
+      <p data-i18n="hero.subtitle">
+        Select your project scope, area, and finishes to get an instant ballpark estimate and request a tailored quote.
+      </p>
+    </section>
+
+    <form id="calc-form" class="card" novalidate>
+      <div class="scope-tabs" role="tablist" aria-label="Project scope">
+        <button type="button" class="scope-btn is-active" data-scope="kitchen_bath" data-i18n="scope.kb">
+          Kitchen &amp; Bath
+        </button>
+        <button type="button" class="scope-btn" data-scope="full_home" data-i18n="scope.full">
+          Full Home Remodel
+        </button>
+        <button type="button" class="scope-btn" data-scope="general" data-i18n="scope.gen">
+          Room / Area (m²)
+        </button>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label id="area-label" for="area" data-i18n="field.area">Project Area (sq ft)</label>
+          <input id="area" name="area" type="number" min="10" max="50000" value="220" required />
+          <div id="area-hint" class="field-hint"></div>
+        </div>
+
+        <div class="field">
+          <label for="repair-type" data-i18n="field.type">Renovation Tier</label>
+          <select id="repair-type" name="repairType">
+            <option value="cosmetic" data-i18n="type.cosmetic">Cosmetic Refresh</option>
+            <option value="standard" data-i18n="type.standard" selected>Standard Full Renovation</option>
+            <option value="design" data-i18n="type.design">Turnkey Designer Build</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label data-i18n="field.extras">Additional Scope</label>
+          <div class="options-box">
+            <label class="check-item">
+              <input type="checkbox" id="opt-demolition" value="demolition" />
+              <span data-i18n="opt.demolition">Demolition &amp; Haul-Away</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="opt-electric" value="electric" checked />
+              <span data-i18n="opt.electric">Electrical &amp; Lighting</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="opt-plumbing" value="plumbing" />
+              <span data-i18n="opt.plumbing">Plumbing &amp; Fixtures</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="opt-floor" value="floor" />
+              <span data-i18n="opt.floor">Subfloor &amp; Flooring</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div>
+          <div class="summary-label" data-i18n="summary.label">Estimated Ballpark Range</div>
+          <div id="total-price" class="summary-price">—</div>
+          <div id="estimate-days" class="summary-meta"></div>
+        </div>
+        <div class="disclaimer" data-i18n="summary.disclaimer">
+          Non-binding ballpark estimate to pre-qualify scope before site walkthrough.
+        </div>
+      </div>
+
+      <div class="lead-box">
+        <h2 data-i18n="lead.title">Final Step — Lock In Your Estimate</h2>
+        <p class="lead-sub" data-i18n="lead.subtitle">
+          Share your contact details and target budget range so the team can prepare a tailored proposal.
+        </p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="client-name" data-i18n="lead.name">Full Name *</label>
+            <input id="client-name" name="clientName" type="text" placeholder="Alex Morgan" required />
+          </div>
+
+          <div class="field">
+            <label for="client-phone" data-i18n="lead.phone">Phone Number *</label>
+            <input id="client-phone" name="clientPhone" type="tel" placeholder="+1 512 555 0194" required />
+          </div>
+
+          <div class="field">
+            <label for="client-email" data-i18n="lead.email">Email Address *</label>
+            <input id="client-email" name="clientEmail" type="email" placeholder="alex@example.com" required />
+          </div>
+
+          <div class="field">
+            <label for="budget-range" data-i18n="lead.budget">Budget Range *</label>
+            <select id="budget-range" name="budgetRange" required>
+              <option value="under_25k" data-i18n="budget.u25">Under $25,000</option>
+              <option value="25k_50k" data-i18n="budget.25_50" selected>$25,000 – $50,000</option>
+              <option value="50k_100k" data-i18n="budget.50_100">$50,000 – $100,000</option>
+              <option value="100k_250k" data-i18n="budget.100_250">$100,000 – $250,000</option>
+              <option value="250k_plus" data-i18n="budget.250p">$250,000+</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="contact-channel" data-i18n="lead.channel">Preferred Routing Channel</label>
+            <select id="contact-channel" name="contactChannel">
+              <option value="email_crm" data-i18n="ch.emailCrm" selected>Email / CRM</option>
+              <option value="whatsapp" data-i18n="ch.whatsapp">WhatsApp (Business Cloud / Webhook)</option>
+              <option value="telegram" data-i18n="ch.telegram">Telegram</option>
+              <option value="slack" data-i18n="ch.slack">Slack (Webhook)</option>
+              <option value="teams" data-i18n="ch.teams">Microsoft Teams (Webhook)</option>
+              <option value="google_chat" data-i18n="ch.googleChat">Google Chat (Webhook)</option>
+              <option value="messenger" data-i18n="ch.messenger">Facebook Messenger</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label id="contact-label" for="client-contact" data-i18n="lead.contact">Routing Handle / Notes (Optional)</label>
+            <input id="client-contact" name="clientContact" type="text" placeholder="Optional #channel or handle" />
+            <div id="channel-hint" class="field-hint"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" data-i18n="btn.submit">
+          Send Estimate Request
+        </button>
+        <div id="status-msg" class="status-msg" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+
+    <details class="brand-helper">
+      <summary>Trojan Horse Quick Branding (URL params or CONFIG — 3 min setup)</summary>
+      <p style="margin: 8px 0 0;">
+        Example URL: <code>?company=Homework+Remodels&amp;logo=https://example.com/logo.png&amp;primary=%23f59e0b&amp;secondary=%230d7377&amp;scope=kitchen_bath</code>
+      </p>
+    </details>
+  </div>
+
+  <script>
+    const CONFIG = {
+      companyName: "",
+      logoUrl: "",
+      primaryColor: "",
+      secondaryColor: "",
+      defaultScope: "kitchen_bath", // "kitchen_bath" | "full_home" | "general"
+      webhookUrl: "",
+      slackWebhookUrl: "",
+      telegramBotToken: "",
+      telegramChatId: "",
+      usdRateFromUah: 41.5,
+      sqftToSqm: 0.092903
+    };
+
+    const SCOPE_CONFIG = {
+      kitchen_bath: {
+        unit: "sqft",
+        defaultArea: 220,
+        badgeEn: "Kitchen & Bath",
+        badgeUk: "Кухня та ванна",
+        multiplierUsd: 1.15,
+        daysFactor: 1.1
+      },
+      full_home: {
+        unit: "sqft",
+        defaultArea: 1800,
+        badgeEn: "Full Home Remodel",
+        badgeUk: "Капітальний ремонт будинку",
+        multiplierUsd: 1.0,
+        daysFactor: 1.35
+      },
+      general: {
+        unit: "sqm",
+        defaultArea: 45,
+        badgeEn: "Room / Area (m²)",
+        badgeUk: "Приміщення (м²)",
+        multiplierUsd: 1.0,
+        daysFactor: 1.0
+      }
+    };
+
+    const REPAIR_RATES_UAH = {
+      cosmetic: { perSqm: 2200, daysPer10Sqm: 2.5 },
+      standard: { perSqm: 4200, daysPer10Sqm: 4.5 },
+      design: { perSqm: 6800, daysPer10Sqm: 7.0 }
+    };
+
+    const EXTRA_RATES_UAH = {
+      demolition: 650,
+      electric: 900,
+      plumbing: 850,
+      floor: 1100
+    };
+
+    const CHANNEL_META = {
+      email_crm: {
+        ukLabel: "Додатковий тег або CRM-примітка (необов'язково)",
+        enLabel: "Routing Tag / CRM Note (Optional)",
+        ukPh: "наприклад: HubSpot / Lead",
+        enPh: "e.g. HubSpot / Inbound",
+        ukHint: "Основні ім'я, телефон, email та бюджет вже передаються у вебхук/CRM.",
+        enHint: "Name, phone, email, and budget range are already sent in the webhook payload."
+      },
+      whatsapp: {
+        ukLabel: "Додатковий WhatsApp (якщо відрізняється)",
+        enLabel: "Secondary WhatsApp (If Different)",
+        ukPh: "+1 512 555 0194",
+        enPh: "+1 512 555 0194",
+        ukHint: "Маршрутизація через WhatsApp Business Cloud API або n8n / Make.",
+        enHint: "Routed via WhatsApp Business Cloud API or n8n / Make."
+      },
+      telegram: {
+        ukLabel: "@username або ID у Telegram",
+        enLabel: "Telegram @username or ID",
+        ukPh: "@username",
+        enPh: "@username",
+        ukHint: "Миттєва доставка через Telegram Bot або вебхук.",
+        enHint: "Instant delivery via Telegram Bot or webhook."
+      },
+      slack: {
+        ukLabel: "Канал у Slack",
+        enLabel: "Slack Channel",
+        ukPh: "#remodel-leads",
+        enPh: "#remodel-leads",
+        ukHint: "Надсилається через Slack Incoming Webhook або n8n.",
+        enHint: "Sent via Slack Incoming Webhook or n8n."
+      },
+      teams: {
+        ukLabel: "Канал у Microsoft Teams",
+        enLabel: "Microsoft Teams Channel",
+        ukPh: "Sales / Leads",
+        enPh: "Sales / Leads",
+        ukHint: "Маршрутизується у робочий простір Microsoft Teams.",
+        enHint: "Routed to your Microsoft Teams workspace."
+      },
+      google_chat: {
+        ukLabel: "Простір у Google Chat",
+        enLabel: "Google Chat Space",
+        ukPh: "Leads Space",
+        enPh: "Leads Space",
+        ukHint: "Маршрутизується у Google Chat через вебхук.",
+        enHint: "Routed to Google Chat via webhook."
+      },
+      messenger: {
+        ukLabel: "Посилання або ім'я у Messenger",
+        enLabel: "Messenger Link or Handle",
+        ukPh: "https://m.me/username",
+        enPh: "https://m.me/username",
+        ukHint: "Підходить для сторінок Facebook через вебхук або CRM.",
+        enHint: "Ideal for Facebook pages via webhook or CRM."
+      }
+    };
+
+    const TRANSLATIONS = {
+      uk: {
+        "meta.title": "Калькулятор вартості ремонту",
+        "brand.name": "Калькулятор ремонту",
+        "hero.title": "Розрахунок вартості ремонту",
+        "hero.subtitle": "Оберіть формат проєкту, площу та рівень оздоблення, щоб отримати орієнтовний діапазон і надіслати заявку.",
+        "scope.kb": "Кухня та ванна",
+        "scope.full": "Ремонт будинку",
+        "scope.gen": "Приміщення (м²)",
+        "field.area": "Площа проєкту (кв. футів)",
+        "field.areaSqm": "Площа приміщення (м²)",
+        "hint.sqft": "Для США: кухня/ванна зазвичай 120–450 sq ft, будинок — 1,200–3,500+ sq ft.",
+        "hint.sqm": "Вкажіть площу в м² (від 1 до 5000).",
+        "field.type": "Рівень ремонту",
+        "type.cosmetic": "Косметичний",
+        "type.standard": "Капітальний стандарт",
+        "type.design": "Дизайнерський під ключ",
+        "field.extras": "Додаткові роботи",
+        "opt.demolition": "Демонтаж та вивіз",
+        "opt.electric": "Електрика та освітлення",
+        "opt.plumbing": "Сантехніка та прилади",
+        "opt.floor": "Основа та підлога",
+        "summary.label": "Орієнтовний діапазон",
+        "summary.disclaimer": "Попередня оцінка для кваліфікації проєкту перед виїздом на об'єкт.",
+        "days.prefix": "Орієнтовний термін",
+        "days.unit": "дн.",
+        "currency": "грн",
+        "lead.title": "Фінальний крок — Зафіксувати кошторис",
+        "lead.subtitle": "Вкажіть ім'я, телефон, email та бюджетний діапазон для підготовки пропозиції.",
+        "lead.name": "Ім'я та прізвище *",
+        "lead.phone": "Телефон *",
+        "lead.email": "Email *",
+        "lead.budget": "Бюджетний діапазон *",
+        "budget.u25": "До $25,000",
+        "budget.25_50": "$25,000 – $50,000",
+        "budget.50_100": "$50,000 – $100,000",
+        "budget.100_250": "$100,000 – $250,000",
+        "budget.250p": "$250,000+",
+        "lead.channel": "Канал маршрутизації",
+        "ch.emailCrm": "Email / CRM",
+        "ch.whatsapp": "WhatsApp (Business Cloud / Webhook)",
+        "ch.telegram": "Telegram",
+        "ch.slack": "Slack (Webhook)",
+        "ch.teams": "Microsoft Teams (Webhook)",
+        "ch.googleChat": "Google Chat (Webhook)",
+        "ch.messenger": "Facebook Messenger",
+        "lead.contact": "Контакт / примітка (необов'язково)",
+        "btn.submit": "Надіслати кошторис",
+        "err.area": "Вкажіть коректну площу.",
+        "err.required": "Заповніть ім'я, телефон, коректний email та бюджетний діапазон.",
+        "err.noEndpoint": "Кошторис і лід сформовано. Додайте webhookUrl, slackWebhookUrl або Telegram у CONFIG для реальної відправки.",
+        "ok.sent": "Заявку та кошторис успішно надіслано!"
+      },
+      en: {
+        "meta.title": "Repair Cost Calculator",
+        "brand.name": "Repair Cost Calculator",
+        "hero.title": "Repair Cost Estimate",
+        "hero.subtitle": "Select your project scope, area, and finishes to get an instant ballpark estimate and request a tailored quote.",
+        "scope.kb": "Kitchen & Bath",
+        "scope.full": "Full Home Remodel",
+        "scope.gen": "Room / Area (m²)",
+        "field.area": "Project Area (sq ft)",
+        "field.areaSqm": "Room / Apartment Area (m²)",
+        "hint.sqft": "Typical US scope: Kitchen/Bath 120–450 sq ft; Full Home 1,200–3,500+ sq ft.",
+        "hint.sqm": "Enter area in m² (1 to 5000).",
+        "field.type": "Renovation Tier",
+        "type.cosmetic": "Cosmetic Refresh",
+        "type.standard": "Standard Full Renovation",
+        "type.design": "Turnkey Designer Build",
+        "field.extras": "Additional Scope",
+        "opt.demolition": "Demolition & Haul-Away",
+        "opt.electric": "Electrical & Lighting",
+        "opt.plumbing": "Plumbing & Fixtures",
+        "opt.floor": "Subfloor & Flooring",
+        "summary.label": "Estimated Ballpark Range",
+        "summary.disclaimer": "Non-binding ballpark estimate to pre-qualify scope before site walkthrough.",
+        "days.prefix": "Estimated timeline",
+        "days.unit": "days",
+        "currency": "USD",
+        "lead.title": "Final Step — Lock In Your Estimate",
+        "lead.subtitle": "Share your contact details and target budget range so the team can prepare a tailored proposal.",
+        "lead.name": "Full Name *",
+        "lead.phone": "Phone Number *",
+        "lead.email": "Email Address *",
+        "lead.budget": "Budget Range *",
+        "budget.u25": "Under $25,000",
+        "budget.25_50": "$25,000 – $50,000",
+        "budget.50_100": "$50,000 – $100,000",
+        "budget.100_250": "$100,000 – $250,000",
+        "budget.250p": "$250,000+",
+        "lead.channel": "Preferred Routing Channel",
+        "ch.emailCrm": "Email / CRM",
+        "ch.whatsapp": "WhatsApp (Business Cloud / Webhook)",
+        "ch.telegram": "Telegram",
+        "ch.slack": "Slack (Webhook)",
+        "ch.teams": "Microsoft Teams (Webhook)",
+        "ch.googleChat": "Google Chat (Webhook)",
+        "ch.messenger": "Facebook Messenger",
+        "lead.contact": "Routing Handle / Notes (Optional)",
+        "btn.submit": "Send Estimate Request",
+        "err.area": "Please enter a valid project area.",
+        "err.required": "Please enter your name, phone, valid email, and budget range.",
+        "err.noEndpoint": "Estimate & lead captured. Add webhookUrl, slackWebhookUrl, or Telegram settings in CONFIG for live delivery.",
+        "ok.sent": "Estimate request sent successfully!"
+      }
+    };
+
+    let currentLang = "en";
+    let currentScope = CONFIG.defaultScope || "kitchen_bath";
+
+    function isSafeColor(val) {
+      return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test((val || "").trim());
+    }
+
+    function isSafeUrl(val) {
+      try {
+        const u = new URL(val);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function applyBrandingFromConfigAndUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const company = (params.get("company") || CONFIG.companyName || "").trim();
+      const logo = (params.get("logo") || CONFIG.logoUrl || "").trim();
+      const primary = (params.get("primary") || CONFIG.primaryColor || "").trim();
+      const secondary = (params.get("secondary") || CONFIG.secondaryColor || "").trim();
+      const scopeParam = (params.get("scope") || CONFIG.defaultScope || "").trim();
+
+      const root = document.documentElement;
+      if (isSafeColor(primary)) {
+        root.style.setProperty("--accent", primary);
+        root.style.setProperty("--accent-hover", primary);
+      }
+      if (isSafeColor(secondary)) {
+        root.style.setProperty("--accent-secondary", secondary);
+      }
+
+      const brandNameEl = document.getElementById("brand-name");
+      const brandMarkEl = document.getElementById("brand-mark");
+      const brandLogoEl = document.getElementById("brand-logo");
+
+      if (company) {
+        if (brandNameEl) {
+          brandNameEl.removeAttribute("data-i18n");
+          brandNameEl.textContent = company;
+        }
+        document.title = `${company} — Repair Cost Calculator`;
+        if (brandMarkEl) {
+          const initials = company
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((w) => w[0].toUpperCase())
+            .join("");
+          brandMarkEl.textContent = initials || "RC";
+        }
+      }
+
+      if (logo && isSafeUrl(logo) && brandLogoEl) {
+        brandLogoEl.src = logo;
+        brandLogoEl.classList.add("is-visible");
+        if (brandMarkEl) brandMarkEl.style.display = "none";
+      }
+
+      if (SCOPE_CONFIG[scopeParam]) {
+        currentScope = scopeParam;
+        const areaInput = document.getElementById("area");
+        if (areaInput) areaInput.value = SCOPE_CONFIG[scopeParam].defaultArea;
+      }
+    }
+
+    function t(key) {
+      return TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+    }
+
+    function syncScopeUi() {
+      const scopeCfg = SCOPE_CONFIG[currentScope] || SCOPE_CONFIG.kitchen_bath;
+      const badgeEl = document.getElementById("scope-badge");
+      const areaLabelEl = document.getElementById("area-label");
+      const areaHintEl = document.getElementById("area-hint");
+
+      document.querySelectorAll(".scope-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.scope === currentScope);
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = currentLang === "en" ? scopeCfg.badgeEn : scopeCfg.badgeUk;
+      }
+      if (areaLabelEl) {
+        areaLabelEl.textContent = scopeCfg.unit === "sqm" ? t("field.areaSqm") : t("field.area");
+      }
+      if (areaHintEl) {
+        areaHintEl.textContent = scopeCfg.unit === "sqm" ? t("hint.sqm") : t("hint.sqft");
+      }
+    }
+
+    function syncChannelField() {
+      const channelSelect = document.getElementById("contact-channel");
+      const labelEl = document.getElementById("contact-label");
+      const inputEl = document.getElementById("client-contact");
+      const hintEl = document.getElementById("channel-hint");
+
+      const channelKey = channelSelect ? channelSelect.value : "email_crm";
+      const meta = CHANNEL_META[channelKey] || CHANNEL_META.email_crm;
+      const isEn = currentLang === "en";
+
+      if (labelEl) labelEl.textContent = isEn ? meta.enLabel : meta.ukLabel;
+      if (inputEl) inputEl.setAttribute("placeholder", isEn ? meta.enPh : meta.ukPh);
+      if (hintEl) hintEl.textContent = isEn ? meta.enHint : meta.ukHint;
+    }
+
+    function getCalculation() {
+      const areaInput = document.getElementById("area");
+      const typeSelect = document.getElementById("repair-type");
+      const scopeCfg = SCOPE_CONFIG[currentScope] || SCOPE_CONFIG.kitchen_bath;
+
+      const rawArea = areaInput ? Number(areaInput.value) : 0;
+      const maxArea = scopeCfg.unit === "sqm" ? 5000 : 50000;
+      const area = Number.isFinite(rawArea) && rawArea > 0 ? Math.min(rawArea, maxArea) : 0;
+      const areaSqm = scopeCfg.unit === "sqm" ? area : area * CONFIG.sqftToSqm;
+
+      const typeKey = typeSelect ? typeSelect.value : "standard";
+      const rateCfg = REPAIR_RATES_UAH[typeKey] || REPAIR_RATES_UAH.standard;
+
+      const selectedExtras = Array.from(
+        document.querySelectorAll('.options-box input[type="checkbox"]:checked')
+      ).map((el) => el.value);
+
+      const extrasPerSqm = selectedExtras.reduce(
+        (sum, key) => sum + (EXTRA_RATES_UAH[key] || 0),
+        0
+      );
+
+      const totalUah = Math.round(areaSqm * (rateCfg.perSqm + extrasPerSqm));
+      const rate = CONFIG.usdRateFromUah > 0 ? CONFIG.usdRateFromUah : 41.5;
+      const baseUsd = Math.round((totalUah / rate) * scopeCfg.multiplierUsd);
+      const lowUsd = Math.round(baseUsd * 0.88);
+      const highUsd = Math.round(baseUsd * 1.16);
+
+      const totalDisplayed =
+        currentLang === "en" ? baseUsd : totalUah;
+
+      const estimatedDays = Math.max(
+        1,
+        Math.round((areaSqm / 10) * rateCfg.daysPer10Sqm * scopeCfg.daysFactor)
+      );
+
+      return {
+        scope: currentScope,
+        unit: scopeCfg.unit,
+        area,
+        areaSqm: Math.round(areaSqm * 10) / 10,
+        typeKey,
+        selectedExtras,
+        totalDisplayed,
+        lowUsd,
+        highUsd,
+        totalUah,
+        estimatedDays
+      };
+    }
+
+    function renderCalculation() {
+      const calc = getCalculation();
+      const priceEl = document.getElementById("total-price");
+      const daysEl = document.getElementById("estimate-days");
+
+      if (priceEl) {
+        if (currentLang === "en") {
+          priceEl.textContent = `$${calc.lowUsd.toLocaleString()} – $${calc.highUsd.toLocaleString()} USD`;
+        } else {
+          priceEl.textContent = `${calc.totalDisplayed.toLocaleString()} ${t("currency")}`;
+        }
+      }
+      if (daysEl) {
+        daysEl.textContent = `${t("days.prefix")}: ~${calc.estimatedDays} ${t("days.unit")}`;
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = TRANSLATIONS[lang] ? lang : "en";
+      try {
+        localStorage.setItem("repair_calc_lang", currentLang);
+      } catch (_) {}
+
+      document.documentElement.lang = currentLang;
+      if (!document.title.includes("—")) {
+        document.title = t("meta.title");
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+
+      syncScopeUi();
+      syncChannelField();
+      renderCalculation();
+    }
+
+    async function sendLead(payload) {
+      let delivered = false;
+
+      if (CONFIG.webhookUrl) {
+        const res = await fetch(CONFIG.webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Webhook request failed");
+        delivered = true;
+      }
+
+      if (CONFIG.slackWebhookUrl) {
+        const slackText = [
+          `*New Remodel Lead* (${payload.company || "Template"})`,
+          `• *Scope:* ${payload.scope} (${payload.area} ${payload.unit})`,
+          `• *Tier:* ${payload.type} | *Extras:* ${payload.extras.join(", ") || "none"}`,
+          `• *Estimate:* ${payload.estimateText}`,
+          `• *Budget Range:* ${payload.budgetLabel}`,
+          `• *Name:* ${payload.name}`,
+          `• *Phone:* ${payload.phone}`,
+          `• *Email:* ${payload.email}`,
+          `• *Channel:* ${payload.channelLabel}${payload.contact ? ` (${payload.contact})` : ""}`
+        ].join("
+");
+
+        const res = await fetch(CONFIG.slackWebhookUrl, {
+          method: "POST",
+          body: JSON.stringify({ text: slackText })
+        });
+        if (!res.ok) throw new Error("Slack webhook failed");
+        delivered = true;
+      }
+
+      if (CONFIG.telegramBotToken && CONFIG.telegramChatId) {
+        const text = [
+          `🛠 New Remodel Lead (${payload.company || "Template"})`,
+          `Scope: ${payload.scope} (${payload.area} ${payload.unit})`,
+          `Tier: ${payload.type} | Extras: ${payload.extras.join(", ") || "none"}`,
+          `Estimate: ${payload.estimateText}`,
+          `Budget Range: ${payload.budgetLabel}`,
+          `Name: ${payload.name}`,
+          `Phone: ${payload.phone}`,
+          `Email: ${payload.email}`,
+          `Channel: ${payload.channelLabel}${payload.contact ? ` (${payload.contact})` : ""}`
+        ].join("
+");
+
+        const res = await fetch(
+          `https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: CONFIG.telegramChatId, text })
+          }
+        );
+        if (!res.ok) throw new Error("Telegram request failed");
+        delivered = true;
+      }
+
+      if (!delivered) {
+        throw new Error("NO_ENDPOINT");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const saved = localStorage.getItem("repair_calc_lang");
+        if (saved && TRANSLATIONS[saved]) currentLang = saved;
+      } catch (_) {}
+
+      applyBrandingFromConfigAndUrl();
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+          event.preventDefault();
+          applyLanguage(btn.dataset.lang || "en");
+        });
+      });
+
+      document.querySelectorAll(".scope-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const scope = btn.dataset.scope;
+          if (!SCOPE_CONFIG[scope]) return;
+          currentScope = scope;
+          const areaInput = document.getElementById("area");
+          if (areaInput) areaInput.value = SCOPE_CONFIG[scope].defaultArea;
+          syncScopeUi();
+          renderCalculation();
+        });
+      });
+
+      const channelSelect = document.getElementById("contact-channel");
+      if (channelSelect) channelSelect.addEventListener("change", syncChannelField);
+
+      ["area", "repair-type", "opt-demolition", "opt-electric", "opt-plumbing", "opt-floor"].forEach(
+        (id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener("input", renderCalculation);
+          el.addEventListener("change", renderCalculation);
+        }
+      );
+
+      const form = document.getElementById("calc-form");
+      if (form) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const statusEl = document.getElementById("status-msg");
+          if (statusEl) {
+            statusEl.className = "status-msg";
+            statusEl.textContent = "";
+          }
+
+          const calc = getCalculation();
+          const name = (document.getElementById("client-name")?.value || "").trim();
+          const phone = (document.getElementById("client-phone")?.value || "").trim();
+          const email = (document.getElementById("client-email")?.value || "").trim();
+          const budgetSelect = document.getElementById("budget-range");
+          const budget = budgetSelect ? budgetSelect.value : "";
+          const budgetLabel = budgetSelect?.selectedOptions?.[0]?.textContent?.trim() || budget;
+          const channel = channelSelect ? channelSelect.value : "email_crm";
+          const channelLabel = channelSelect?.selectedOptions?.[0]?.textContent?.trim() || channel;
+          const contact = (document.getElementById("client-contact")?.value || "").trim();
+          const company = (document.getElementById("brand-name")?.textContent || "").trim();
+
+          if (calc.area <= 0) {
+            if (statusEl) {
+              statusEl.textContent = t("err.area");
+              statusEl.classList.add("err");
+            }
+            return;
+          }
+
+          const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+          if (!name || !phone || !emailValid || !budget) {
+            if (statusEl) {
+              statusEl.textContent = t("err.required");
+              statusEl.classList.add("err");
+            }
+            return;
+          }
+
+          const estimateText =
+            currentLang === "en"
+              ? `$${calc.lowUsd.toLocaleString()} – $${calc.highUsd.toLocaleString()} USD (~${calc.estimatedDays} ${t("days.unit")})`
+              : `${calc.totalDisplayed.toLocaleString()} ${t("currency")} (~${calc.estimatedDays} ${t("days.unit")})`;
+
+          try {
+            await sendLead({
+              company,
+              lang: currentLang,
+              scope: calc.scope,
+              unit: calc.unit,
+              area: calc.area,
+              areaSqm: calc.areaSqm,
+              type: calc.typeKey,
+              extras: calc.selectedExtras,
+              estimateText,
+              budget,
+              budgetLabel,
+              name,
+              phone,
+              email,
+              channel,
+              channelLabel,
+              contact
+            });
+            if (statusEl) {
+              statusEl.textContent = t("ok.sent");
+              statusEl.classList.add("ok");
+            }
+          } catch (err) {
+            if (statusEl) {
+              statusEl.textContent =
+                err.message === "NO_ENDPOINT" ? t("err.noEndpoint") : t("err.required");
+              statusEl.classList.add("err");
+            }
+          }
+        });
+      }
+
+      applyLanguage(currentLang);
+    });
+  </script>
+</body>
+</html>
